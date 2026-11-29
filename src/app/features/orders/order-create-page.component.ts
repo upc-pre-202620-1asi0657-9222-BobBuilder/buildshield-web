@@ -1,4 +1,4 @@
-import {Component, OnInit, inject, input, signal} from '@angular/core';
+import {Component, HostListener, OnInit, inject, input, signal} from '@angular/core';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {forkJoin} from 'rxjs';
@@ -7,6 +7,7 @@ import {OrdersApiService} from '../../core/api/orders-api.service';
 import {OrganizationApiService} from '../../core/api/organization-api.service';
 import {shouldReuseIdempotencyKey, toApiError} from '../../core/http/api-error';
 import {Material, Warehouse, Worksite} from '../../core/models/organization';
+import {HasUnsavedChanges} from '../../core/util/unsaved-changes.guard';
 import {generateUuid} from '../../core/util/uuid';
 import {IconComponent} from '../../shared/icon.component';
 import {todayIso} from '../../shared/validators';
@@ -47,7 +48,7 @@ import {todayIso} from '../../shared/validators';
     }
   `,
 })
-export class OrderCreatePageComponent implements OnInit {
+export class OrderCreatePageComponent implements OnInit, HasUnsavedChanges {
   /** Parámetro :id de la ruta orders/:id/edit; vacío al crear. */
   readonly id = input<string>();
 
@@ -61,6 +62,19 @@ export class OrderCreatePageComponent implements OnInit {
   protected readonly materials = signal<Material[]>([]);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  /** Con el pedido enviándose ya no hay nada que perder. */
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty && !this.saving();
+  }
+
+  /** Cierre o recarga de la pestaña con cambios a medias. */
+  @HostListener('window:beforeunload', ['$event'])
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
   protected readonly minDate = todayIso();
   protected readonly editing = signal(false);
 

@@ -1,5 +1,5 @@
 import {DatePipe} from '@angular/common';
-import {Component, DestroyRef, LOCALE_ID, OnInit, computed, inject, input, signal} from '@angular/core';
+import {Component, DestroyRef, HostListener, LOCALE_ID, OnInit, computed, inject, input, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Router, RouterLink} from '@angular/router';
 import {Subscription, retry, throwError, timer} from 'rxjs';
@@ -8,6 +8,7 @@ import {LogisticsApi, computeShrinkage} from '../../core/api/logistics-api';
 import {ApiError, shouldReuseIdempotencyKey, toApiError} from '../../core/http/api-error';
 import {CLOSED_DISCREPANCY_STATUSES, Discrepancy, discrepancyTypeLabel} from '../../core/models/discrepancy';
 import {ArrivalWeighing, ComparisonRow, Reception} from '../../core/models/logistics';
+import {HasUnsavedChanges} from '../../core/util/unsaved-changes.guard';
 import {generateUuid} from '../../core/util/uuid';
 import {IconComponent} from '../../shared/icon.component';
 import {ArrivalWeighingComponent} from './arrival-weighing.component';
@@ -50,7 +51,7 @@ const DISCREPANCY_RETRY_MS = 1000;
   templateUrl: './reception-page.component.html',
   styleUrl: './reception-page.component.scss',
 })
-export class ReceptionPageComponent implements OnInit {
+export class ReceptionPageComponent implements OnInit, HasUnsavedChanges {
   /** Parámetro :dispatchId de la ruta. */
   readonly dispatchId = input.required<string>();
 
@@ -77,6 +78,19 @@ export class ReceptionPageComponent implements OnInit {
   );
   protected readonly discrepancyType = discrepancyTypeLabel;
   protected readonly confirmed = computed(() => this.reception()?.status === 'CONFIRMED');
+
+  /** Las cantidades se guardan solas; se avisa solo si alguna todavía no llegó al servidor. */
+  hasUnsavedChanges(): boolean {
+    return !this.confirmed() && Object.values(this.local()).some((l) => l.state !== 'saved');
+  }
+
+  /** Cierre o recarga de la pestaña con cambios a medias. */
+  @HostListener('window:beforeunload', ['$event'])
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
 
   /** Se reusa si el usuario vuelve a confirmar tras un error de red. */
   private confirmKey = generateUuid();
