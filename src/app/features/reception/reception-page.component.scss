@@ -43,7 +43,7 @@
 
 .confirm {
   min-height: 56px;
-  font-size: 1.05rem;
+  font-size: var(--bs-fs-destacado);
   flex: 1 1 auto;
 
   @media (min-width: 600px) {

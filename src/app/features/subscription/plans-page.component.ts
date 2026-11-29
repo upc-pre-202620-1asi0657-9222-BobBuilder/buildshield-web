@@ -188,7 +188,7 @@ import {formatMoney, formatPercent} from '../public/public-content';
     }
     .plan-name {
       font-family: var(--bs-font-display);
-      font-size: 1.75rem;
+      font-size: var(--bs-fs-cifra);
       font-weight: 800;
     }
     .plan-desc {
@@ -196,12 +196,12 @@ import {formatMoney, formatPercent} from '../public/public-content';
     }
     .price {
       font-family: var(--bs-font-display);
-      font-size: 2.25rem;
+      font-size: var(--bs-fs-titulo-1);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       small {
         font-family: var(--bs-font);
-        font-size: 1rem;
+        font-size: var(--bs-fs-cuerpo);
         font-weight: 500;
         color: var(--bs-acero);
       }

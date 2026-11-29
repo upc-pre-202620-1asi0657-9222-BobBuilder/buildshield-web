@@ -197,7 +197,7 @@ export function toleranceBadge(status: ToleranceStatus): string {
                   </span>
                   <span class="muted since">{{ c.since ? (c.since | date: 'dd/MM/yyyy HH:mm') : '' }}</span>
                   @if (c.discrepancyId) {
-                    <a [routerLink]="['/discrepancies', c.discrepancyId]">Ver</a>
+                    <a class="link-target" [routerLink]="['/discrepancies', c.discrepancyId]">Ver</a>
                   }
                 </li>
               }
@@ -216,7 +216,7 @@ export function toleranceBadge(status: ToleranceStatus): string {
       margin-bottom: var(--bs-gap);
       dd {
         font-family: var(--bs-font-display);
-        font-size: 1.75rem;
+        font-size: var(--bs-fs-cifra);
         font-weight: 800;
       }
       dd.bad {
@@ -242,7 +242,7 @@ export function toleranceBadge(status: ToleranceStatus): string {
       font-variant-numeric: tabular-nums;
     }
     .generated {
-      font-size: 0.875rem;
+      font-size: var(--bs-fs-celda);
     }
   `,
 })

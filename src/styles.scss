@@ -21,6 +21,24 @@
   --bs-transito-bg: #dfeaf5;
   --bs-pendiente: #7a5300;
   --bs-pendiente-bg: #fff1c7;
+  --bs-tiza: #c9cfcb; // texto suave sobre asfalto, 9.7 : 1
+  --bs-tiza-2: #a3aca8; // texto secundario sobre asfalto, 6.6 : 1
+  --bs-borde-campo: #7d8782; // borde de campo, 3.7 : 1 sobre losa y 3.2 : 1 sobre concreto (WCAG 1.4.11)
+  --bs-fila-hover: #f6f7f5;
+  --bs-campo-error-bg: #fffafa;
+  --bs-senal-suave: #f2dc93;
+
+  // Escala tipográfica: nada baja de 12 px. Los tamaños se usan solo por estos tokens.
+  --bs-fs-nota: 0.75rem; // 12 px, piso: ejes, notas
+  --bs-fs-etiqueta: 0.8125rem; // 13 px, encabezado de tabla, insignias, ayudas
+  --bs-fs-celda: 0.875rem; // 14 px, celdas, etiquetas de campo, texto secundario
+  --bs-fs-cuerpo: 1rem; // 16 px, texto
+  --bs-fs-destacado: 1.125rem; // 18 px, texto destacado
+  --bs-fs-titulo-3: 1.25rem; // 20 px
+  --bs-fs-titulo-2: 1.5rem; // 24 px
+  --bs-fs-cifra: 1.75rem; // 28 px, cifras grandes
+  --bs-fs-titulo-1: 2.25rem; // 36 px
+  --bs-fs-display: 2.75rem; // 44 px, portada
 
   // Alias semánticos usados por los componentes
   --bs-color-primary: var(--bs-asfalto);
@@ -42,8 +60,9 @@
   --bs-color-info-bg: var(--bs-transito-bg);
 
   // Forma y ritmo
-  --bs-radius: 10px;
-  --bs-radius-control: 6px;
+  --bs-radius: 10px; // tarjetas
+  --bs-radius-control: 6px; // botones y campos
+  --bs-radius-sm: 4px; // piezas internas chicas
   --bs-touch: 48px;
   --bs-gap: 16px;
   --bs-font: 'Instrument Sans', 'Segoe UI', Roboto, Arial, sans-serif;
@@ -73,7 +92,7 @@ body {
   background: var(--bs-color-bg);
   color: var(--bs-color-text);
   font-family: var(--bs-font);
-  font-size: 16px;
+  font-size: var(--bs-fs-cuerpo);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -90,18 +109,18 @@ h3 {
 }
 
 h1 {
-  font-size: 2.25rem;
+  font-size: var(--bs-fs-titulo-1);
   margin: 0;
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: var(--bs-fs-titulo-2);
   font-weight: 700;
   margin: 0 0 12px;
 }
 
 h3 {
-  font-size: 1.2rem;
+  font-size: var(--bs-fs-titulo-3);
   font-weight: 700;
   margin: 0 0 8px;
 }
@@ -224,7 +243,7 @@ a {
   margin: 0 0 16px;
 
   dt {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-color-muted);
   }
 
@@ -239,8 +258,16 @@ a {
 
 .eyebrow {
   margin: 0 0 4px;
-  font-size: 0.875rem;
+  font-size: var(--bs-fs-celda);
   font-weight: 500;
+}
+
+// La miga de pan que vuelve atrás es un enlace: 44 px de alto sin mover el título.
+a.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0 -8px;
 }
 
 .code-title {
@@ -274,7 +301,7 @@ a {
   border: 2px solid var(--bs-asfalto);
   font-family: var(--bs-font);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--bs-fs-celda);
 }
 
 .step-done .step-num {
@@ -298,7 +325,7 @@ a {
 
   strong {
     font-family: var(--bs-font-display);
-    font-size: 1.6rem;
+    font-size: var(--bs-fs-cifra);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
@@ -346,10 +373,10 @@ a {
 
   &.btn-primary {
     background: var(--bs-asfalto);
-    color: #fff;
+    color: var(--bs-losa);
 
     &:hover:not(:disabled) {
-      background: #000;
+      background: var(--bs-color-primary-dark);
     }
 
     &:disabled {
@@ -392,7 +419,7 @@ a {
   &.btn-lg {
     min-height: 52px;
     padding: 0 24px;
-    font-size: 1.0625rem;
+    font-size: var(--bs-fs-destacado);
   }
 
   &.btn-ghost {
@@ -448,7 +475,7 @@ a {
 
   label {
     font-weight: 600;
-    font-size: 0.9375rem;
+    font-size: var(--bs-fs-celda);
   }
 
   input,
@@ -457,7 +484,7 @@ a {
     min-height: var(--bs-touch);
     width: 100%;
     padding: 10px 12px;
-    border: 1.5px solid var(--bs-junta);
+    border: 1.5px solid var(--bs-borde-campo);
     border-radius: var(--bs-radius-control);
     font: inherit;
     background: var(--bs-losa);
@@ -479,7 +506,7 @@ a {
 
     &.ng-invalid.ng-touched {
       border-color: var(--bs-merma);
-      background: #fffafa;
+      background: var(--bs-campo-error-bg);
     }
   }
 
@@ -496,7 +523,7 @@ a {
   }
 
   .hint {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-color-muted);
   }
 
@@ -504,7 +531,7 @@ a {
     display: flex;
     gap: 6px;
     align-items: baseline;
-    font-size: 0.875rem;
+    font-size: var(--bs-fs-celda);
     font-weight: 500;
     color: var(--bs-merma);
 
@@ -578,9 +605,9 @@ fieldset {
   padding: 8px 14px;
   border: 1px solid var(--bs-asfalto-2);
   border-radius: var(--bs-radius-control);
-  color: #c9cfcb;
+  color: var(--bs-tiza);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: var(--bs-fs-celda);
   line-height: 1.3;
 
   > span {
@@ -589,7 +616,7 @@ fieldset {
   }
 
   .plan-chip-title {
-    color: #fff;
+    color: var(--bs-losa);
     font-weight: 600;
   }
 
@@ -623,7 +650,7 @@ fieldset {
   gap: 12px 16px;
   padding: 12px var(--bs-gap);
   border-bottom: 1px solid currentColor;
-  font-size: 0.9375rem;
+  font-size: var(--bs-fs-celda);
 
   p {
     flex: 1 1 320px;
@@ -715,7 +742,7 @@ fieldset {
   display: inline-flex;
   padding: 4px;
   gap: 4px;
-  border: 1.5px solid var(--bs-junta);
+  border: 1.5px solid var(--bs-borde-campo);
   border-radius: var(--bs-radius-control);
   background: var(--bs-losa);
 
@@ -723,11 +750,16 @@ fieldset {
     position: relative;
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    gap: 6px;
+    min-height: 44px;
     padding: 0 16px;
-    border-radius: 4px;
+    border-radius: var(--bs-radius-sm);
     font-weight: 600;
     cursor: pointer;
+  }
+
+  label:hover:not(:has(input:checked)) {
+    background: var(--bs-junta-suave);
   }
 
   input {
@@ -738,13 +770,69 @@ fieldset {
     cursor: pointer;
   }
 
+  // Lo elegido se nota por color y por la marca ✓, no solo por color.
   label:has(input:checked) {
     background: var(--bs-asfalto);
-    color: #fff;
+    color: var(--bs-losa);
+
+    &::before {
+      content: '✓';
+      font-weight: 700;
+    }
   }
 
   label:has(input:focus-visible) {
     box-shadow: var(--bs-ring);
+  }
+}
+
+// Chips de filtro (Discrepancias, Notificaciones): objetivo táctil de 48 px y marca ✓ al elegir.
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--bs-touch);
+  padding: 0 18px;
+  border: 1.5px solid var(--bs-borde-campo);
+  border-radius: 999px;
+  background: var(--bs-losa);
+  color: var(--bs-asfalto);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms var(--bs-ease), background-color 150ms var(--bs-ease);
+
+  &:hover {
+    border-color: var(--bs-asfalto);
+  }
+
+  &:active {
+    background: var(--bs-junta-suave);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--bs-ring);
+    outline: none;
+  }
+
+  &.on {
+    background: var(--bs-asfalto);
+    border-color: var(--bs-asfalto);
+    color: var(--bs-losa);
+    font-weight: 600;
+
+    &::before {
+      content: '✓';
+      font-weight: 700;
+    }
   }
 }
 
@@ -757,7 +845,7 @@ fieldset {
   padding: 3px 10px 3px 8px;
   border-radius: 999px;
   font-family: var(--bs-font);
-  font-size: 0.8125rem;
+  font-size: var(--bs-fs-etiqueta);
   letter-spacing: normal;
   font-weight: 600;
   line-height: 1.4;
@@ -848,7 +936,7 @@ fieldset {
   }
 
   th {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-color-muted);
     font-weight: 600;
     border-bottom: 1.5px solid var(--bs-junta);
@@ -860,7 +948,7 @@ fieldset {
   }
 
   tbody tr:hover {
-    background: #f6f7f5;
+    background: var(--bs-fila-hover);
   }
 
   tbody tr:last-child td {
@@ -873,6 +961,11 @@ fieldset {
 
   .row-actions {
     text-align: right;
+    white-space: nowrap;
+  }
+
+  // Los códigos (manifiesto, material) son identificadores: no se parten en dos líneas.
+  .code {
     white-space: nowrap;
   }
 
@@ -905,9 +998,15 @@ fieldset {
       &::before {
         content: attr(data-label);
         font-weight: 500;
-        font-size: 0.875rem;
+        font-size: var(--bs-fs-celda);
         color: var(--bs-color-muted);
         text-align: left;
+      }
+
+      // En una ficha, la etiqueta de una celda con código usa la letra normal.
+      &.code::before {
+        font-family: var(--bs-font);
+        letter-spacing: normal;
       }
 
       &:empty {
@@ -925,6 +1024,16 @@ fieldset {
   }
 }
 
+// Enlace dentro de una tabla o ficha con objetivo táctil de 44 px.
+
+.link-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-weight: 600;
+}
+
 // Estado vacío --------------------------------------------------------------
 
 .empty {
@@ -939,7 +1048,7 @@ fieldset {
 
   strong {
     font-family: var(--bs-font-display);
-    font-size: 1.35rem;
+    font-size: var(--bs-fs-titulo-3);
     font-weight: 700;
   }
 
@@ -999,6 +1108,6 @@ fieldset {
   }
 
   body {
-    background: #fff;
+    background: var(--bs-losa);
   }
 }

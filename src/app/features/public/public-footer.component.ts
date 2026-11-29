@@ -73,7 +73,7 @@ import {RouterLink} from '@angular/router';
     .wordmark {
       font-family: var(--bs-font-display);
       font-weight: 800;
-      font-size: 1.35rem;
+      font-size: var(--bs-fs-titulo-3);
       letter-spacing: 0.03em;
       text-transform: uppercase;
       line-height: 1;
@@ -115,7 +115,7 @@ import {RouterLink} from '@angular/router';
       margin: 32px auto 0;
       padding-top: 20px;
       border-top: 1px solid var(--bs-asfalto-2);
-      font-size: 0.875rem;
+      font-size: var(--bs-fs-celda);
       color: var(--bs-niebla);
     }
   `,

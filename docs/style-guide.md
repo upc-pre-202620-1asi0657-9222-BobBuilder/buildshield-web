@@ -40,7 +40,9 @@ despacho** (Preparado, En tránsito, Recibido) sean lo primero que se lee.
 | `--bs-losa` | `#FFFFFF` | Superficies: paneles, tablas, campos |
 | `--bs-senal` | `#F5B800` | Marca, indicador de sección activa, foco sobre asfalto. Nunca como color de texto sobre claro |
 | `--bs-acero` | `#52606A` | Texto secundario (5,7:1 sobre concreto) |
-| `--bs-junta` | `#CDD2CC` | Bordes y divisiones |
+| `--bs-junta` | `#CDD2CC` | Divisiones y bordes de paneles (decorativos) |
+| `--bs-borde-campo` | `#7D8782` | Borde de campos, chips y selector segmentado (3,7:1 sobre losa, 3,2:1 sobre concreto) |
+| `--bs-tiza` / `--bs-tiza-2` | `#C9CFCB` / `#A3ACA8` | Texto suave sobre asfalto (9,7:1 y 6,6:1) |
 | `--bs-conforme` / `-bg` | `#1E6B45` / `#DDEFE3` | Dentro de tolerancia, completado |
 | `--bs-merma` / `-bg` | `#B42318` / `#FBE4E1` | Fuera de tolerancia, error, acción destructiva |
 | `--bs-transito` / `-bg` | `#1C5D99` / `#DFEAF5` | En tránsito, enlaces, información |
@@ -50,7 +52,10 @@ Reglas:
 - Todo texto cumple 4,5:1 contra su fondo; los bordes de controles, 3:1.
 - El estado nunca se comunica solo con color: cada insignia lleva texto y un
   punto con forma distinta por estado.
-- Los componentes usan tokens, nunca hex sueltos.
+- Los componentes usan tokens, nunca hex sueltos. `npm run lint:design` falla si
+  aparece un hex fuera de `:root`, un tamaño de letra fuera de la escala o un radio
+  que no sea token.
+- Lo elegido (chips, selector segmentado) se marca con asfalto **y** con «✓».
 
 ## Tipografía
 
@@ -59,8 +64,11 @@ Reglas:
 | Rótulo | **Big Shoulders Display** 700 y 800 | Títulos de página, códigos de manifiesto, cifras grandes del medidor |
 | Texto | **Instrument Sans** 400, 500 y 600 | Todo lo demás: formularios, tablas, botones |
 
-- Escala: 13, 14, 16 (base), 18, 22, 28, 36 px. Altura de línea 1,5 para texto,
-  1,05 para rótulos.
+- Escala única por tokens (`--bs-fs-*`), nada baja de 12 px: nota 12, etiqueta 13,
+  celda 14, cuerpo 16 (base), destacado 18, título 3 20, título 2 24, cifra 28,
+  título 1 36 y portada 44 px. Solo la portada pública usa `clamp()`. Altura de
+  línea 1,5 para texto, 1,05 para rótulos.
+- Los códigos (manifiesto, material) no se parten en dos líneas dentro de tablas.
 - Cifras con `font-variant-numeric: tabular-nums` en tablas y medidores.
 - Frases en tipo oración. Sin mayúsculas sostenidas en etiquetas; el rótulo
   condensado ya da carácter.
@@ -68,8 +76,8 @@ Reglas:
 ## Espacio, forma y profundidad
 
 - Escala de espacio: 4, 8, 12, 16, 24, 32, 48 px.
-- Radios por jerarquía: controles 6 px, paneles 10 px, insignias 999 px. No todo
-  lleva el mismo radio.
+- Radios por jerarquía: piezas internas 4 px (`--bs-radius-sm`), controles 6 px,
+  paneles 10 px, insignias y chips 999 px. No todo lleva el mismo radio.
 - Paneles planos con borde de junta. Sin sombras de decoración; solo la barra fija
   de confirmar lleva sombra porque flota sobre el contenido.
 
@@ -107,7 +115,8 @@ Reglas:
 - `prefers-reduced-motion` desactiva todas las transiciones.
 - Foco visible en todos los controles: anillo asfalto de 2 px con separación
   blanca sobre claro, anillo amarillo sobre asfalto.
-- Objetivos táctiles de 48 px mínimo, 8 px de separación.
+- Objetivos táctiles de 48 px mínimo, 8 px de separación. Enlaces dentro de tablas
+  (`.link-target`) y migas de pan que vuelven atrás (`a.eyebrow`) tienen 44 px de alto.
 - Enlace «Saltar al contenido» al inicio de cada página.
 
 ## Redacción

@@ -70,7 +70,7 @@ const ORDER = ['PREPARED', 'IN_TRANSIT', 'RECEIVED'];
       left: 40px;
       right: 4px;
       height: 3px;
-      border-radius: 2px;
+      border-radius: var(--bs-radius-sm);
       background: var(--bs-junta);
     }
     li.done:not(:last-child)::after {
@@ -89,7 +89,7 @@ const ORDER = ['PREPARED', 'IN_TRANSIT', 'RECEIVED'];
       background: var(--bs-losa);
       color: var(--bs-acero);
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: var(--bs-fs-celda);
     }
     .dot svg {
       width: 18px;
@@ -116,7 +116,7 @@ const ORDER = ['PREPARED', 'IN_TRANSIT', 'RECEIVED'];
       color: var(--bs-acero);
     }
     .at {
-      font-size: 0.8125rem;
+      font-size: var(--bs-fs-etiqueta);
       color: var(--bs-acero);
       font-variant-numeric: tabular-nums;
     }

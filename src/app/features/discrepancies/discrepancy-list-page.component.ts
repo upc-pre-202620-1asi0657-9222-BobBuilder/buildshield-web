@@ -105,36 +105,7 @@ import {nameIndex, statusBadgeClass} from '../../shared/status';
       }
     </section>
   `,
-  styles: `
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .chip {
-      min-height: 40px;
-      padding: 0 16px;
-      border: 1.5px solid var(--bs-junta);
-      border-radius: 999px;
-      background: var(--bs-losa);
-      color: var(--bs-asfalto);
-      font: inherit;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .chip:hover {
-      border-color: var(--bs-asfalto);
-    }
-    .chip:focus-visible {
-      box-shadow: var(--bs-ring);
-      outline: none;
-    }
-    .chip.on {
-      background: var(--bs-asfalto);
-      border-color: var(--bs-asfalto);
-      color: #fff;
-    }
+  styles: `
     .scope {
       margin: 0 0 16px;
     }

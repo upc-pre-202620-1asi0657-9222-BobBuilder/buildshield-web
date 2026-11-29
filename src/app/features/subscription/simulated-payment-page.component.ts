@@ -84,7 +84,7 @@ import {formatMoney} from '../public/public-content';
     .session {
       font-family: var(--bs-font);
       font-weight: 500;
-      font-size: 0.8125rem;
+      font-size: var(--bs-fs-etiqueta);
       overflow-wrap: anywhere;
     }
   `,

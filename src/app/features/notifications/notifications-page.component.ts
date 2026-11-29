@@ -85,29 +85,7 @@ export const NOTIFICATIONS_PAGE_SIZE = 20;
       }
     </section>
   `,
-  styles: `
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-    .chip {
-      min-height: 40px;
-      padding: 0 16px;
-      border: 1.5px solid var(--bs-junta);
-      border-radius: 999px;
-      background: var(--bs-losa);
-      color: var(--bs-asfalto);
-      font: inherit;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .chip.on {
-      background: var(--bs-asfalto);
-      border-color: var(--bs-asfalto);
-      color: #fff;
-    }
+  styles: `
     .inbox {
       display: grid;
       gap: 8px;
@@ -155,7 +133,7 @@ export const NOTIFICATIONS_PAGE_SIZE = 20;
       color: var(--bs-acero);
     }
     .when {
-      font-size: 0.8125rem;
+      font-size: var(--bs-fs-etiqueta);
       color: var(--bs-acero);
     }
   `,
