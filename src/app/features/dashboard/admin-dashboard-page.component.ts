@@ -1,5 +1,5 @@
 import {DatePipe, DecimalPipe} from '@angular/common';
-import {Component, OnInit, computed, effect, inject, signal} from '@angular/core';
+import {Component, OnInit, computed, inject, signal} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {RouterLink} from '@angular/router';
 import {Observable, catchError, forkJoin, interval, map, of} from 'rxjs';
@@ -8,13 +8,7 @@ import {InventoryApiService} from '../../core/api/inventory-api.service';
 import {LogisticsApi} from '../../core/api/logistics-api';
 import {OrdersApiService} from '../../core/api/orders-api.service';
 import {OrganizationApiService} from '../../core/api/organization-api.service';
-import {
-  SERVICES,
-  ServiceInfo,
-  ServiceState,
-  ServiceStatus,
-  SystemHealthService,
-} from '../../core/api/system-health.service';
+import {SystemHealthService} from '../../core/api/system-health.service';
 import {Discrepancy, discrepancyStatusLabel, discrepancyTypeLabel} from '../../core/models/discrepancy';
 import {Dispatch} from '../../core/models/logistics';
 import {MaterialReturn} from '../../core/models/inventory';
@@ -23,9 +17,8 @@ import {Worksite} from '../../core/models/organization';
 import {SubscriptionStateService} from '../../core/subscription/subscription-state.service';
 import {IconComponent} from '../../shared/icon.component';
 import {nameIndex, statusBadgeClass} from '../../shared/status';
+import {PlatformStatusComponent} from './platform-status.component';
 
-/** Cada cuánto se vuelve a sondear la plataforma. */
-export const HEALTH_POLL_MS = 10_000;
 /** Cada cuánto se recargan los indicadores del negocio. */
 export const KPI_POLL_MS = 60_000;
 
@@ -40,15 +33,6 @@ interface Snapshot {
   worksites: Worksite[] | null;
 }
 
-const STATE_LABEL: Readonly<Record<ServiceState, string>> = {
-  up: 'Conectado',
-  slow: 'Lento',
-  down: 'Sin respuesta',
-  unknown: 'Sin datos',
-};
-
-const KIND_LABEL = {core: 'Core', soporte: 'Soporte', generico: 'Genérico'} as const;
-
 /** Toma la lista o null si la fuente falló, para que un servicio caído no tumbe el panel. */
 function safe<T>(source: Observable<T[]>): Observable<T[] | null> {
   return source.pipe(catchError(() => of(null)));
@@ -56,12 +40,12 @@ function safe<T>(source: Observable<T[]>): Observable<T[] | null> {
 
 /**
  * Panel general del administrador: estado del flujo del material, lo que espera
- * su decisión y la conexión en vivo con los ocho microservicios.
+ * su decisión y la conexión en vivo con los ocho microservicios (PlatformStatusComponent).
  */
 @Component({
   selector: 'app-admin-dashboard-page',
   standalone: true,
-  imports: [RouterLink, DatePipe, DecimalPipe, IconComponent],
+  imports: [RouterLink, DatePipe, DecimalPipe, IconComponent, PlatformStatusComponent],
   templateUrl: './admin-dashboard-page.component.html',
   styleUrl: './admin-dashboard-page.component.scss',
 })
@@ -73,18 +57,11 @@ export class AdminDashboardPageComponent implements OnInit {
   private readonly health = inject(SystemHealthService);
   protected readonly subscription = inject(SubscriptionStateService).subscription;
 
-  protected readonly services = SERVICES;
-  protected readonly kindLabel = KIND_LABEL;
-  protected readonly stateLabel = STATE_LABEL;
-  protected readonly gateway = this.health.gateway;
-  protected readonly checking = this.health.checking;
 
+  protected readonly checking = this.health.checking;
   protected readonly data = signal<Snapshot | null>(null);
   protected readonly loading = signal(false);
   protected readonly updatedAt = signal<Date | null>(null);
-  protected readonly live = signal(true);
-  /** Mensaje de la región viva: solo cambia cuando cambia el estado de la plataforma. */
-  protected readonly announcement = signal('');
 
   // Indicadores ---------------------------------------------------------------
 
@@ -117,76 +94,14 @@ export class AdminDashboardPageComponent implements OnInit {
   );
   protected readonly worksiteNames = computed(() => nameIndex(this.data()?.worksites ?? []));
 
-  // Plataforma ---------------------------------------------------------------
-
-  protected readonly statusOf = (id: string): ServiceStatus =>
-    this.health.services().get(id) ?? {state: 'unknown', latencyMs: null, checkedAt: null};
-
-  protected readonly upCount = computed(
-    () => [...this.health.services().values()].filter((s) => s.state === 'up' || s.state === 'slow').length,
-  );
-  protected readonly lastCheck = computed(() => this.gateway().checkedAt);
-  protected readonly averageLatency = computed(() => {
-    const values = [...this.health.services().values()]
-      .map((s) => s.latencyMs)
-      .filter((v): v is number => v !== null);
-    return values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
-  });
-  protected readonly platformState = computed<ServiceState>(() => {
-    const gw = this.gateway().state;
-    if (gw === 'unknown') return 'unknown';
-    if (gw === 'down') return 'down';
-    const up = this.upCount();
-    if (up === SERVICES.length) {
-      return [...this.health.services().values()].some((s) => s.state === 'slow') ? 'slow' : 'up';
-    }
-    return up === 0 ? 'down' : 'slow';
-  });
-  protected readonly platformSummary = computed(() => {
-    switch (this.platformState()) {
-      case 'up':
-        return 'Todo conectado: el gateway y los ocho microservicios responden.';
-      case 'slow':
-        return `${this.upCount()} de ${SERVICES.length} microservicios responden; revisa los marcados.`;
-      case 'down':
-        return this.gateway().state === 'down'
-          ? 'El API Gateway no responde: la web no llega a ningún microservicio.'
-          : 'Ningún microservicio responde a través del gateway.';
-      default:
-        return 'Comprobando la conexión con la plataforma…';
-    }
-  });
-
   constructor() {
-    interval(HEALTH_POLL_MS)
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        if (this.live()) void this.health.refresh();
-      });
     interval(KPI_POLL_MS)
       .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        if (this.live()) this.load();
-      });
-
-    // Anuncia solo los cambios de estado, no cada sondeo.
-    let previous = '';
-    effect(
-      () => {
-        if (this.platformState() === 'unknown') return;
-        const summary = this.platformSummary();
-        if (summary !== previous) {
-          previous = summary;
-          this.announcement.set(summary);
-        }
-      },
-      {allowSignalWrites: true},
-    );
+      .subscribe(() => this.load());
   }
 
   ngOnInit(): void {
     this.load();
-    void this.health.refresh();
   }
 
   protected load(): void {
@@ -211,11 +126,6 @@ export class AdminDashboardPageComponent implements OnInit {
     void this.health.refresh();
   }
 
-  protected toggleLive(): void {
-    this.live.update((on) => !on);
-    if (this.live()) this.refreshAll();
-  }
-
   protected typeLabel(d: Discrepancy): string {
     return discrepancyTypeLabel(d);
   }
@@ -226,9 +136,5 @@ export class AdminDashboardPageComponent implements OnInit {
 
   protected badge(status: string): string {
     return statusBadgeClass(status);
-  }
-
-  protected trackService(_: number, s: ServiceInfo): string {
-    return s.id;
   }
 }

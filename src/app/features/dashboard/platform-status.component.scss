@@ -1,0 +1,575 @@
+// Conexión en vivo con los microservicios (panel del administrador).
+
+:host {
+  display: block;
+
+  --st-up: var(--bs-conforme);
+  --st-up-bg: var(--bs-conforme-bg);
+  --st-slow: var(--bs-pendiente);
+  --st-slow-bg: var(--bs-pendiente-bg);
+  --st-down: var(--bs-merma);
+  --st-down-bg: var(--bs-merma-bg);
+  --st-unknown: var(--bs-acero);
+  --st-unknown-bg: var(--bs-junta-suave);
+}
+
+.small {
+  font-size: var(--bs-fs-celda);
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--bs-fs-titulo-3);
+  margin: 0;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+// Plataforma en vivo --------------------------------------------------------
+
+.platform {
+  background: var(--bs-asfalto);
+  border-color: var(--bs-asfalto);
+  color: var(--bs-concreto);
+
+  h2 {
+    color: var(--bs-losa);
+  }
+
+  .muted {
+    color: var(--bs-tiza-2);
+  }
+
+  .btn {
+    background: var(--bs-asfalto-2);
+    color: var(--bs-losa);
+    border-color: var(--bs-tiza-2);
+
+    &:hover {
+      border-color: var(--bs-senal);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--bs-senal);
+    }
+  }
+
+  // Sobre asfalto: tonos claros de cada estado (contraste ≥ 4.5:1).
+  --st-up: #6fd39c;
+  --st-slow: #ffc933;
+  --st-down: #ff8a7a;
+  --st-unknown: var(--bs-tiza-2);
+}
+
+.platform-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: var(--bs-radius-control);
+  background: var(--bs-asfalto-2);
+
+  p {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    color: var(--bs-losa);
+  }
+}
+
+.pulse {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--st-unknown);
+
+  &[data-state='up'] {
+    background: var(--st-up);
+  }
+
+  &[data-state='slow'] {
+    background: var(--st-slow);
+  }
+
+  &[data-state='down'] {
+    background: var(--st-down);
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-state='up']::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--st-up);
+      animation: ping 2s var(--bs-ease) infinite;
+    }
+  }
+}
+
+.platform:has(.paused) .pulse::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+// Topología ------------------------------------------------------------------
+
+.topology {
+  display: flex;
+  flex-direction: column;
+}
+
+.tier-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: var(--bs-radius);
+  border: 1.5px solid var(--bs-tiza-2);
+  background: var(--bs-asfalto-2);
+
+  strong {
+    display: block;
+    color: var(--bs-losa);
+  }
+
+  app-icon {
+    color: var(--bs-senal);
+  }
+}
+
+.node-ext {
+  border-style: dashed;
+}
+
+.node-gw {
+  border-color: var(--bs-senal);
+
+  &[data-state='down'] {
+    border-color: var(--st-down);
+  }
+}
+
+.node-sub {
+  display: block;
+  font-size: var(--bs-fs-etiqueta);
+  color: var(--bs-tiza-2);
+}
+
+// Estado como insignia: texto + forma.
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--bs-fs-etiqueta);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--st-unknown);
+  border: 1px solid currentColor;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+  }
+
+  &[data-state='up'] {
+    color: var(--st-up);
+
+    &::before {
+      background: currentColor;
+    }
+  }
+
+  &[data-state='slow'] {
+    color: var(--st-slow);
+
+    &::before {
+      background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+    }
+  }
+
+  &[data-state='down'] {
+    color: var(--st-down);
+
+    &::before {
+      border-radius: 1px;
+      background: currentColor;
+    }
+  }
+
+  .ms {
+    font-weight: 500;
+    opacity: 0.85;
+  }
+}
+
+// Conexiones: una línea con un «paquete» que viaja (transform, en el compositor).
+.link-h,
+.link-v {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bs-tiza-2);
+
+  &[data-state='up'] {
+    background: var(--st-up);
+  }
+
+  &[data-state='slow'] {
+    background: var(--st-slow);
+  }
+
+  &[data-state='down'],
+  &[data-state='unknown'] {
+    background: repeating-linear-gradient(var(--dir, 90deg), var(--st-down) 0 6px, transparent 6px 11px);
+  }
+
+  &[data-state='unknown'] {
+    background: repeating-linear-gradient(var(--dir, 90deg), var(--bs-tiza-2) 0 6px, transparent 6px 11px);
+  }
+
+  i {
+    display: none;
+  }
+}
+
+.link-h {
+  width: 64px;
+  height: 3px;
+}
+
+.link-v {
+  --dir: 180deg;
+  width: 3px;
+  height: 22px;
+  margin: 0 auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .topology:not(.paused) {
+    .link-h[data-state='up'] i,
+    .link-h[data-state='slow'] i,
+    .link-v[data-state='up'] i,
+    .link-v[data-state='slow'] i {
+      display: block;
+      position: absolute;
+      border-radius: 50%;
+      background: var(--bs-losa);
+      box-shadow: 0 0 6px var(--bs-senal);
+    }
+
+    .link-h i {
+      top: -2.5px;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      animation: travel-h 1.6s linear infinite;
+    }
+
+    .link-v i {
+      left: -2.5px;
+      top: 0;
+      width: 8px;
+      height: 8px;
+      animation: travel-v 1.4s linear infinite;
+    }
+
+    .link-bottom i {
+      animation-direction: reverse;
+    }
+
+    // Desfase para que no se muevan todos a la vez.
+    .svc:nth-child(2n) i {
+      animation-delay: -0.5s;
+    }
+
+    .svc:nth-child(3n) i {
+      animation-delay: -0.9s;
+    }
+  }
+}
+
+@keyframes travel-h {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(64px);
+  }
+}
+
+@keyframes travel-v {
+  from {
+    transform: translateY(-8px);
+  }
+  to {
+    transform: translateY(22px);
+  }
+}
+
+.bus {
+  border-radius: var(--bs-radius-control);
+  font-size: var(--bs-fs-etiqueta);
+  font-weight: 700;
+}
+
+.bus-rest {
+  position: relative;
+  height: 3px;
+  margin: 22px 4% 0;
+  background: var(--bs-senal);
+
+  // Tronco que baja del gateway al bus.
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 3px;
+    height: 22px;
+    background: var(--bs-senal);
+    transform: translateX(-50%);
+  }
+
+  span {
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    transform: translateX(-50%);
+    padding: 0 8px;
+    background: var(--bs-asfalto);
+    color: var(--bs-senal);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+}
+
+.services {
+  list-style: none;
+  margin: 0;
+  padding: 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 12px;
+
+  @media (max-width: 1099px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 559px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svc {
+  display: flex;
+  flex-direction: column;
+}
+
+.link-top {
+  height: 30px;
+}
+
+.svc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: var(--bs-radius);
+  background: var(--bs-asfalto-2);
+  border: 1.5px solid var(--bs-tiza-2);
+  border-left-width: 5px;
+  transition: border-color 200ms var(--bs-ease);
+
+  .svc[data-state='up'] & {
+    border-left-color: var(--st-up);
+  }
+
+  .svc[data-state='slow'] & {
+    border-color: var(--st-slow);
+  }
+
+  .svc[data-state='down'] & {
+    border-color: var(--st-down);
+    border-style: dashed;
+  }
+
+  .svc[data-kind='core'] & {
+    background: linear-gradient(to bottom, rgb(245 184 0 / 0.14), transparent 70%), var(--bs-asfalto-2);
+  }
+}
+
+.svc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kind {
+  font-size: var(--bs-fs-nota);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bs-tiza-2);
+
+  .svc[data-kind='core'] & {
+    color: var(--bs-senal);
+  }
+}
+
+.svc-name {
+  color: var(--bs-losa);
+  font-size: var(--bs-fs-destacado);
+  line-height: 1.2;
+}
+
+.svc-role {
+  font-size: var(--bs-fs-etiqueta);
+  color: var(--bs-tiza);
+  line-height: 1.35;
+}
+
+.svc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: var(--bs-fs-nota);
+  color: var(--bs-tiza-2);
+  font-variant-numeric: tabular-nums;
+
+  .ms {
+    margin-left: auto;
+    color: var(--bs-losa);
+    font-weight: 700;
+  }
+}
+
+.bus-kafka {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bs-senal);
+  color: var(--bs-asfalto);
+  font-weight: 500;
+  line-height: 1.4;
+
+  strong {
+    font-weight: 800;
+  }
+}
+
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  font-size: var(--bs-fs-etiqueta);
+  color: var(--bs-tiza);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+
+  &[data-state='up'] {
+    background: var(--st-up);
+  }
+
+  &[data-state='slow'] {
+    border: 2px solid var(--st-slow);
+    background: linear-gradient(90deg, var(--st-slow) 50%, transparent 50%);
+  }
+
+  &[data-state='down'] {
+    border-radius: 2px;
+    background: var(--st-down);
+  }
+}
+
+// Celular: la entrada va en columna y la conexión web → gateway pasa a vertical.
+@media (max-width: 719px) {
+  .tier-entry {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tier-entry .link-h {
+    --dir: 180deg;
+    width: 3px;
+    height: 22px;
+    margin: 0 auto;
+  }
+
+  .node-gw {
+    flex-wrap: wrap;
+  }
+
+  .bus-rest span {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 719px) and (prefers-reduced-motion: no-preference) {
+  .topology:not(.paused) .tier-entry .link-h i {
+    top: 0;
+    left: -2.5px;
+    animation-name: travel-v;
+  }
+}
