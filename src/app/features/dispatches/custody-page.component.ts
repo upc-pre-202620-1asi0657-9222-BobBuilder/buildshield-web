@@ -130,14 +130,14 @@ export function custodyTone(type: string): 'ok' | 'bad' | 'warn' | 'info' | 'pla
     }
     .when,
     .actor {
-      font-size: 0.8125rem;
+      font-size: var(--bs-fs-etiqueta);
       font-variant-numeric: tabular-nums;
     }
     .when {
       color: var(--bs-acero);
     }
     .label {
-      font-size: 1.05rem;
+      font-size: var(--bs-fs-destacado);
     }
   `,
 })

@@ -81,7 +81,7 @@ export const PUBLIC_SECTIONS: readonly {readonly id: string; readonly label: str
     .wordmark {
       font-family: var(--bs-font-display);
       font-weight: 800;
-      font-size: 1.5rem;
+      font-size: var(--bs-fs-titulo-2);
       letter-spacing: 0.03em;
       text-transform: uppercase;
       line-height: 1;

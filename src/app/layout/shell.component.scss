@@ -12,7 +12,7 @@
 .wordmark {
   font-family: var(--bs-font-display);
   font-weight: 800;
-  font-size: 1.5rem;
+  font-size: var(--bs-fs-titulo-2);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   line-height: 1;
@@ -21,6 +21,7 @@
 .brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   color: var(--bs-concreto);
   text-decoration: none;
@@ -95,7 +96,7 @@
   &:hover,
   &.active {
     background: var(--bs-asfalto-2);
-    color: #fff;
+    color: var(--bs-losa);
   }
 
   &:focus-visible {
@@ -110,10 +111,10 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 10px;
+  border-radius: var(--bs-radius);
   background: var(--bs-senal);
   color: var(--bs-asfalto);
-  font-size: 0.75rem;
+  font-size: var(--bs-fs-nota);
   font-weight: 700;
   line-height: 20px;
   text-align: center;
@@ -123,7 +124,7 @@
 .bell-rail {
   display: none;
   margin-top: 16px;
-  color: #c9cfcb;
+  color: var(--bs-tiza);
 }
 
 // Barra lateral ----------------------------------------------------------
@@ -158,6 +159,23 @@
   gap: 2px;
 }
 
+.nav-group + .nav-group {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--bs-asfalto-2);
+}
+
+.nav-heading {
+  margin: 0 0 6px;
+  padding: 0 14px;
+  font-family: var(--bs-font);
+  font-size: var(--bs-fs-nota);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bs-tiza-2);
+}
+
 .nav a,
 .sign-out {
   position: relative;
@@ -170,7 +188,7 @@
   border: none;
   border-radius: var(--bs-radius-control);
   background: none;
-  color: #c9cfcb;
+  color: var(--bs-tiza);
   font: inherit;
   font-weight: 500;
   text-decoration: none;
@@ -181,7 +199,7 @@
 
   &:hover {
     background: var(--bs-asfalto-2);
-    color: #fff;
+    color: var(--bs-losa);
   }
 
   &:focus-visible {
@@ -191,7 +209,7 @@
 
 .nav a.active {
   background: var(--bs-asfalto-2);
-  color: #fff;
+  color: var(--bs-losa);
   font-weight: 600;
 
   &::before {
@@ -201,7 +219,7 @@
     top: 10px;
     bottom: 10px;
     width: 4px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--bs-radius-sm) var(--bs-radius-sm) 0;
     background: var(--bs-senal);
   }
 
@@ -212,33 +230,61 @@
 
 .who {
   margin-top: 24px;
-  padding: 16px 14px 0;
-  border-top: 1px solid var(--bs-asfalto-2);
+  padding: 12px;
+  border-radius: var(--bs-radius);
+  background: var(--bs-asfalto-2);
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 10px;
+
+  .avatar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bs-senal);
+    color: var(--bs-asfalto);
+    font-weight: 800;
+    font-size: var(--bs-fs-etiqueta);
+    letter-spacing: 0.04em;
+  }
+
+  .who-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
 
   .role-label {
-    font-size: 0.8125rem;
-    color: #a3aca8;
+    font-size: var(--bs-fs-nota);
+    color: var(--bs-tiza-2);
   }
 
   .role {
     font-weight: 600;
-    color: #fff;
-    margin-bottom: 8px;
+    font-size: var(--bs-fs-celda);
+    color: var(--bs-losa);
+    line-height: 1.25;
   }
 
   .sign-out {
-    padding: 0;
-    margin: 0 -2px;
+    flex: none;
     width: auto;
-    color: #c9cfcb;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 6px;
+    justify-content: center;
+    color: var(--bs-tiza);
+    font-size: var(--bs-fs-celda);
 
     &:hover {
-      background: none;
-      color: #fff;
-      text-decoration: underline;
+      background: var(--bs-asfalto);
+      color: var(--bs-losa);
     }
   }
 }
@@ -256,7 +302,7 @@ main:focus {
   padding: 10px 16px;
   background: var(--bs-pendiente-bg);
   color: var(--bs-pendiente);
-  font-size: 0.875rem;
+  font-size: var(--bs-fs-celda);
   font-weight: 500;
   text-align: center;
 }
@@ -288,7 +334,24 @@ main:focus {
 
   .brand-rail {
     display: inline-flex;
-    margin: 0 0 32px 6px;
+    margin: 0 0 24px 6px;
+    padding-bottom: 16px;
+    position: relative;
+
+    // Franja de obra bajo la marca.
+    &::after {
+      content: '';
+      position: absolute;
+      left: -6px;
+      right: -16px;
+      bottom: 0;
+      height: 4px;
+      background: repeating-linear-gradient(-45deg, var(--bs-senal) 0 8px, transparent 8px 16px);
+    }
+  }
+
+  .nav a {
+    min-height: 44px;
   }
 
   .bell-rail {

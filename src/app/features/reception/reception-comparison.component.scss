@@ -49,7 +49,7 @@
     display: block;
     font-family: var(--bs-font-display);
     font-weight: 800;
-    font-size: 1.35rem;
+    font-size: var(--bs-fs-titulo-3);
     letter-spacing: 0.04em;
     line-height: 1.1;
   }
@@ -79,13 +79,13 @@
   margin: 0;
 
   dt {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-color-muted);
   }
 
   dd {
     margin: 2px 0 0;
-    font-size: 1.15rem;
+    font-size: var(--bs-fs-destacado);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -96,7 +96,7 @@
     label {
       font-weight: 600;
       color: var(--bs-asfalto);
-      font-size: 0.9375rem;
+      font-size: var(--bs-fs-celda);
     }
 
     dd {
@@ -120,7 +120,7 @@
   color: var(--bs-asfalto);
   font-family: var(--bs-font-display);
   font-weight: 800;
-  font-size: 1.75rem;
+  font-size: var(--bs-fs-cifra);
   text-align: right;
   font-variant-numeric: tabular-nums;
 
@@ -150,7 +150,7 @@
   .pct {
     font-family: var(--bs-font-display);
     font-weight: 800;
-    font-size: 2.5rem;
+    font-size: var(--bs-fs-display);
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
@@ -172,7 +172,7 @@
 .track {
   position: relative;
   height: 16px;
-  border-radius: 3px;
+  border-radius: var(--bs-radius-sm);
   background: var(--bs-junta-suave);
   overflow: hidden;
 
@@ -186,7 +186,7 @@
   .allowed {
     position: absolute;
     inset: 0 0 0 auto;
-    background: repeating-linear-gradient(-45deg, var(--bs-pendiente-bg) 0 4px, #f2dc93 4px 8px);
+    background: repeating-linear-gradient(-45deg, var(--bs-pendiente-bg) 0 4px, var(--bs-senal-suave) 4px 8px);
   }
 
   .tol {
@@ -214,7 +214,7 @@
   justify-content: space-between;
   margin-top: 6px;
   min-height: 1.4em;
-  font-size: 0.8125rem;
+  font-size: var(--bs-fs-etiqueta);
   color: var(--bs-color-muted);
   font-variant-numeric: tabular-nums;
 
@@ -225,7 +225,7 @@
   align-items: center;
   gap: 8px;
   margin: 6px 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--bs-fs-etiqueta);
   color: var(--bs-color-muted);
 }
 
@@ -234,7 +234,7 @@
   width: 14px;
   height: 10px;
   border-right: 2px solid var(--bs-asfalto);
-  background: repeating-linear-gradient(-45deg, var(--bs-pendiente-bg) 0 3px, #f2dc93 3px 6px);
+  background: repeating-linear-gradient(-45deg, var(--bs-pendiente-bg) 0 3px, var(--bs-senal-suave) 3px 6px);
 }
 
 .line-foot {
@@ -248,7 +248,7 @@
 }
 
 .save-state {
-  font-size: 0.875rem;
+  font-size: var(--bs-fs-celda);
   font-weight: 600;
 
   &[data-state='saved'] {

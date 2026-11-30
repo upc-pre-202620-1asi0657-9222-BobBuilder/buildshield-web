@@ -145,7 +145,7 @@ import {IconComponent} from '../../shared/icon.component';
         line-height: 1.3;
       }
       .muted {
-        font-size: 0.875rem;
+        font-size: var(--bs-fs-celda);
       }
     }
   `,

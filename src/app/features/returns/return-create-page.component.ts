@@ -1,5 +1,5 @@
 import {DecimalPipe} from '@angular/common';
-import {Component, OnInit, computed, inject, signal} from '@angular/core';
+import {Component, HostListener, OnInit, computed, inject, signal} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 
 import {InventoryApiService} from '../../core/api/inventory-api.service';
@@ -7,6 +7,7 @@ import {OrganizationApiService} from '../../core/api/organization-api.service';
 import {toApiError} from '../../core/http/api-error';
 import {OriginWarehouse, WorksiteBalance} from '../../core/models/inventory';
 import {Worksite} from '../../core/models/organization';
+import {HasUnsavedChanges} from '../../core/util/unsaved-changes.guard';
 import {IconComponent} from '../../shared/icon.component';
 
 interface Draft {
@@ -168,7 +169,7 @@ interface Draft {
     }
   `,
 })
-export class ReturnCreatePageComponent implements OnInit {
+export class ReturnCreatePageComponent implements OnInit, HasUnsavedChanges {
   private readonly inventory = inject(InventoryApiService);
   private readonly organization = inject(OrganizationApiService);
   private readonly router = inject(Router);
@@ -182,6 +183,19 @@ export class ReturnCreatePageComponent implements OnInit {
   protected readonly loadingBalance = signal(false);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  /** Hay algo que perder si se anotó alguna cantidad y la devolución no se está registrando. */
+  hasUnsavedChanges(): boolean {
+    return !this.saving() && Object.values(this.drafts()).some((d) => Number(d?.quantity) > 0);
+  }
+
+  /** Cierre o recarga de la pestaña con cambios a medias. */
+  @HostListener('window:beforeunload', ['$event'])
+  protected warnBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
 
   /** Almacenes de origen de los materiales que se van a devolver. */
   protected readonly origins = computed<OriginWarehouse[]>(() => {

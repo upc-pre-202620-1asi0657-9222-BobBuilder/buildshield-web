@@ -108,11 +108,11 @@ import {nameIndex} from '../../shared/status';
     .where {
       font-family: var(--bs-font-display);
       font-weight: 800;
-      font-size: 1.5rem;
+      font-size: var(--bs-fs-titulo-2);
       line-height: 1.1;
     }
     .code {
-      font-size: 1rem;
+      font-size: var(--bs-fs-cuerpo);
       color: var(--bs-acero);
     }
     .where,
@@ -127,7 +127,7 @@ import {nameIndex} from '../../shared/status';
       flex-wrap: wrap;
       gap: 4px 14px;
       margin-top: 6px;
-      font-size: 0.875rem;
+      font-size: var(--bs-fs-celda);
       color: var(--bs-acero);
       font-variant-numeric: tabular-nums;
     }
@@ -142,7 +142,7 @@ import {nameIndex} from '../../shared/status';
       padding: 0 16px;
       border-radius: var(--bs-radius-control);
       background: var(--bs-asfalto);
-      color: #fff;
+      color: var(--bs-losa);
       font-weight: 600;
     }
     .empty {

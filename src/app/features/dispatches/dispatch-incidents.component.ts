@@ -115,7 +115,7 @@ export const INCIDENT_OBSERVATION_MAX = 500;
       gap: 8px;
     }
     .small {
-      font-size: 0.8125rem;
+      font-size: var(--bs-fs-etiqueta);
       font-variant-numeric: tabular-nums;
     }
     .report {

@@ -40,7 +40,7 @@ main:focus {
 
   .updated {
     margin-top: 8px;
-    font-size: 0.875rem;
+    font-size: var(--bs-fs-celda);
   }
 }
 
@@ -56,7 +56,7 @@ main:focus {
 
   h2 {
     font-family: var(--bs-font);
-    font-size: 0.9375rem;
+    font-size: var(--bs-fs-celda);
     font-weight: 600;
     color: var(--bs-acero);
     margin: 0 0 8px;
@@ -65,7 +65,7 @@ main:focus {
   ol {
     margin: 0;
     padding: 0 0 0 20px;
-    font-size: 0.9375rem;
+    font-size: var(--bs-fs-celda);
   }
 
   li {
@@ -88,7 +88,7 @@ main:focus {
   }
 
   h2 {
-    font-size: 1.6rem;
+    font-size: var(--bs-fs-cifra);
     margin: 0 0 12px;
   }
 

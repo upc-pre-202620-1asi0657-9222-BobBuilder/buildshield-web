@@ -31,7 +31,7 @@
   border-top: 8px solid var(--bs-asfalto);
   border-radius: var(--bs-radius);
   color: var(--bs-asfalto);
-  font-size: 0.9375rem;
+  font-size: var(--bs-fs-celda);
 
   @media (max-width: 599px) {
     padding: 20px 16px 16px;
@@ -73,7 +73,7 @@ p {
 
 .wordmark {
   font-family: var(--bs-font-display);
-  font-size: 1.5rem;
+  font-size: var(--bs-fs-titulo-2);
   font-weight: 800;
   letter-spacing: 0.02em;
 }
@@ -81,7 +81,7 @@ p {
 h1 {
   margin: 0;
   font-family: var(--bs-font);
-  font-size: 1rem;
+  font-size: var(--bs-fs-cuerpo);
   font-weight: 600;
   color: var(--bs-acero);
 }
@@ -89,14 +89,14 @@ h1 {
 .code {
   margin: 2px 0 10px;
   font-family: var(--bs-font-display);
-  font-size: 3rem;
+  font-size: var(--bs-fs-display);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
 
   @media (max-width: 599px) {
-    font-size: 2.25rem;
+    font-size: var(--bs-fs-titulo-1);
   }
 }
 
@@ -111,7 +111,7 @@ h1 {
   padding: 2px 10px;
   border: 1.5px solid var(--bs-asfalto);
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: var(--bs-fs-etiqueta);
   font-weight: 600;
 }
 
@@ -127,7 +127,7 @@ h1 {
   border: 1.5px solid var(--bs-asfalto);
   border-radius: var(--bs-radius-control);
   text-align: center;
-  font-size: 0.75rem;
+  font-size: var(--bs-fs-nota);
   line-height: 1.35;
   color: var(--bs-acero);
 
@@ -157,7 +157,7 @@ h1 {
 h2 {
   margin: 0 0 6px;
   font-family: var(--bs-font);
-  font-size: 0.8125rem;
+  font-size: var(--bs-fs-etiqueta);
   font-weight: 600;
   letter-spacing: 0;
   color: var(--bs-acero);
@@ -176,12 +176,12 @@ h2 {
 
 .strong {
   font-weight: 600;
-  font-size: 1.0625rem;
+  font-size: var(--bs-fs-destacado);
 }
 
 .sub {
   color: var(--bs-acero);
-  font-size: 0.875rem;
+  font-size: var(--bs-fs-celda);
 }
 
 .ticket {
@@ -230,7 +230,7 @@ h2 {
   }
 
   dt {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-acero);
   }
 
@@ -241,7 +241,7 @@ h2 {
   }
 
   .mono {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     overflow-wrap: anywhere;
   }
 }
@@ -264,7 +264,7 @@ h2 {
   thead th {
     border-top: 2px solid var(--bs-asfalto);
     border-bottom: 1.5px solid var(--bs-asfalto);
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     font-weight: 600;
     color: var(--bs-acero);
     white-space: nowrap;
@@ -297,7 +297,7 @@ h2 {
   }
 
   @media (max-width: 599px) {
-    font-size: 0.875rem;
+    font-size: var(--bs-fs-celda);
 
     th,
     td {
@@ -315,7 +315,7 @@ h2 {
   width: 18px;
   height: 18px;
   border: 1.5px solid var(--bs-asfalto);
-  border-radius: 3px;
+  border-radius: var(--bs-radius-sm);
   vertical-align: middle;
 }
 
@@ -335,7 +335,7 @@ h2 {
   margin: 6px 0 0;
 
   dt {
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-acero);
   }
 
@@ -349,7 +349,7 @@ h2 {
 .plate {
   font-family: var(--bs-font-display);
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: var(--bs-fs-destacado);
   letter-spacing: 0.06em;
 }
 
@@ -363,12 +363,12 @@ h2 {
 
   span {
     color: var(--bs-acero);
-    font-size: 0.875rem;
+    font-size: var(--bs-fs-celda);
   }
 
   strong {
     font-family: var(--bs-font-display);
-    font-size: 1.5rem;
+    font-size: var(--bs-fs-titulo-2);
     font-weight: 800;
     font-variant-numeric: tabular-nums;
   }
@@ -381,7 +381,7 @@ h2 {
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   margin-top: 56px;
-  font-size: 0.875rem;
+  font-size: var(--bs-fs-celda);
   font-weight: 600;
 
   div {
@@ -392,7 +392,7 @@ h2 {
   span {
     display: block;
     font-weight: 400;
-    font-size: 0.8125rem;
+    font-size: var(--bs-fs-etiqueta);
     color: var(--bs-acero);
   }
 
@@ -410,7 +410,7 @@ h2 {
   margin-top: 24px;
   padding-top: 10px;
   border-top: 1px solid var(--bs-junta);
-  font-size: 0.75rem;
+  font-size: var(--bs-fs-nota);
   color: var(--bs-acero);
 }
 
@@ -465,7 +465,7 @@ h2 {
   }
 
   .code {
-    font-size: 2.75rem;
+    font-size: var(--bs-fs-display);
   }
 
   .sheet,

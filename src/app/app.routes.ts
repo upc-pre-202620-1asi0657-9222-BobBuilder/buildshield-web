@@ -1,4 +1,5 @@
 import {Routes} from '@angular/router';
+import {unsavedChangesGuard} from './core/util/unsaved-changes.guard';
 
 import {authGuard, guestGuard, roleGuard} from './core/auth/guards';
 import {Role} from './core/models/role';
@@ -57,6 +58,16 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
+      {
+        path: 'dashboard',
+        title: 'Panel general | BuildShield',
+        canActivate: [roleGuard],
+        data: {roles: ADMIN},
+        loadComponent: () =>
+          import('./features/dashboard/admin-dashboard-page.component').then(
+            (m) => m.AdminDashboardPageComponent,
+          ),
+      },
       {
         path: 'users',
         title: 'Usuarios | BuildShield',
@@ -132,6 +143,7 @@ export const routes: Routes = [
         title: 'Saldos de la obra | BuildShield',
         canActivate: [roleGuard],
         data: {roles: SITE_OR_ADMIN},
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./features/returns/return-create-page.component').then((m) => m.ReturnCreatePageComponent),
       },
@@ -191,6 +203,7 @@ export const routes: Routes = [
         title: 'Nuevo pedido | BuildShield',
         canActivate: [roleGuard],
         data: {roles: SITE},
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./features/orders/order-create-page.component').then(
             (m) => m.OrderCreatePageComponent,
@@ -201,6 +214,7 @@ export const routes: Routes = [
         title: 'Editar pedido | BuildShield',
         canActivate: [roleGuard],
         data: {roles: SITE},
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./features/orders/order-create-page.component').then(
             (m) => m.OrderCreatePageComponent,
@@ -283,6 +297,7 @@ export const routes: Routes = [
         title: 'Recibir despacho | BuildShield',
         canActivate: [roleGuard],
         data: {roles: SITE},
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./features/reception/reception-page.component').then(
             (m) => m.ReceptionPageComponent,

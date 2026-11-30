@@ -13,7 +13,7 @@ export const ROLE_LABELS: Readonly<Record<Role, string>> = {
 export function homeRouteFor(role: Role | null): string {
   switch (role) {
     case 'ADMINISTRATOR':
-      return '/users';
+      return '/dashboard';
     case 'WAREHOUSE_MANAGER':
       return '/dispatches';
     case 'SITE_MANAGER':
