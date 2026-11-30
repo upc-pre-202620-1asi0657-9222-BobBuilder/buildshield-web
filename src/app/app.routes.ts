@@ -59,6 +59,16 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
       {
+        path: 'dashboard',
+        title: 'Panel general | BuildShield',
+        canActivate: [roleGuard],
+        data: {roles: ADMIN},
+        loadComponent: () =>
+          import('./features/dashboard/admin-dashboard-page.component').then(
+            (m) => m.AdminDashboardPageComponent,
+          ),
+      },
+      {
         path: 'users',
         title: 'Usuarios | BuildShield',
         canActivate: [roleGuard],

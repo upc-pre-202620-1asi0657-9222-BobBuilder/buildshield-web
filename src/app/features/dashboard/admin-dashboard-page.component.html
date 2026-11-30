@@ -1,0 +1,251 @@
+<section class="page dash">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Panel general</p>
+      <h1>Control del material, de almacén a obra</h1>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" (click)="refreshAll()" [disabled]="loading() || checking()">
+        <app-icon name="refresh" />
+        {{ loading() || checking() ? 'Actualizando…' : 'Actualizar' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Indicadores ----------------------------------------------------------->
+  <h2 class="visually-hidden">Indicadores</h2>
+  <ul class="kpis" role="list">
+    <li>
+      <a class="kpi" routerLink="/orders">
+        <span class="kpi-icon"><app-icon name="orders" /></span>
+        <span class="kpi-value">{{ pendingOrders() ?? '–' }}</span>
+        <span class="kpi-label">Pedidos por aprobar</span>
+      </a>
+    </li>
+    <li>
+      <a class="kpi" routerLink="/tracking">
+        <span class="kpi-icon"><app-icon name="truck" /></span>
+        <span class="kpi-value">{{ inTransit() ?? '–' }}</span>
+        <span class="kpi-label">Despachos en ruta</span>
+      </a>
+    </li>
+    <li>
+      <a class="kpi" [class.kpi-alert]="(escalated() ?? 0) > 0" routerLink="/discrepancies">
+        <span class="kpi-icon"><app-icon name="alert" /></span>
+        <span class="kpi-value">{{ openDiscrepancies() ?? '–' }}</span>
+        <span class="kpi-label">
+          Discrepancias abiertas
+          @if ((escalated() ?? 0) > 0) {
+            <strong class="kpi-flag">{{ escalated() }} escaladas a ti</strong>
+          }
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="kpi" routerLink="/returns">
+        <span class="kpi-icon"><app-icon name="return" /></span>
+        <span class="kpi-value">{{ pendingReturns() ?? '–' }}</span>
+        <span class="kpi-label">Devoluciones de saldo en curso</span>
+      </a>
+    </li>
+    <li>
+      <a class="kpi" routerLink="/worksites">
+        <span class="kpi-icon"><app-icon name="worksites" /></span>
+        <span class="kpi-value">
+          {{ activeWorksites() ?? '–' }}
+          @if (worksiteLimit(); as limit) {
+            <small>/ {{ limit }}</small>
+          }
+        </span>
+        <span class="kpi-label">
+          Obras activas
+          @if (subscription(); as s) {
+            <span class="muted">· plan {{ s.planName }}</span>
+          }
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <!-- Flujo del material ---------------------------------------------------->
+  <section class="card flow" aria-labelledby="flow-title">
+    <div class="section-head">
+      <h2 id="flow-title">Flujo del material</h2>
+      @if (updatedAt(); as at) {
+        <p class="muted small">Actualizado {{ at | date: 'HH:mm' }}</p>
+      }
+    </div>
+    <ol class="flow-steps">
+      <li>
+        <span class="flow-n">{{ pendingOrders() ?? '–' }}</span>
+        <span class="flow-t">Pedido registrado</span>
+        <span class="flow-d">espera aprobación y reserva de stock</span>
+      </li>
+      <li>
+        <span class="flow-n">{{ preparedDispatches() ?? '–' }}</span>
+        <span class="flow-t">Despacho preparado</span>
+        <span class="flow-d">pesaje de salida y manifiesto</span>
+      </li>
+      <li>
+        <span class="flow-n">{{ inTransit() ?? '–' }}</span>
+        <span class="flow-t">En ruta</span>
+        <span class="flow-d">camión camino a la obra</span>
+      </li>
+      <li>
+        <span class="flow-n">{{ received() ?? '–' }}</span>
+        <span class="flow-t">Recibido</span>
+        <span class="flow-d">cotejo de merma contra la tolerancia</span>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Atención ----------------------------------------------------------------->
+  <div class="attention">
+    <section class="card" aria-labelledby="esc-title">
+      <div class="section-head">
+        <h2 id="esc-title">Discrepancias escaladas</h2>
+        <a class="link-more" routerLink="/discrepancies" [queryParams]="{status: 'ESCALATED'}">Ver todas</a>
+      </div>
+      @if (escalatedList().length) {
+        <ul class="rows" role="list">
+          @for (d of escalatedList(); track d.id) {
+            <li>
+              <a [routerLink]="['/discrepancies', d.id]">
+                <span>
+                  <strong>{{ d.materialName }}</strong>
+                  <span class="muted"> · {{ typeLabel(d) }} de {{ d.quantity | number: '1.0-3' }}</span>
+                  <span class="row-sub">{{ worksiteNames().get(d.worksiteId) ?? 'Obra' }} · {{ d.openedAt | date: 'dd/MM HH:mm' }}</span>
+                </span>
+                <span [class]="'badge ' + badge(d.status)">{{ discrepancyStatus(d) }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty-line">Nada escalado. Las discrepancias que la obra no acepte llegarán aquí para tu decisión.</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="ord-title">
+      <div class="section-head">
+        <h2 id="ord-title">Pedidos por aprobar</h2>
+        <a class="link-more" routerLink="/orders">Ver pedidos</a>
+      </div>
+      @if (ordersToApprove().length) {
+        <ul class="rows" role="list">
+          @for (o of ordersToApprove(); track o.id) {
+            <li>
+              <a [routerLink]="['/orders', o.id]">
+                <span>
+                  <strong>{{ worksiteNames().get(o.worksiteId) ?? 'Obra' }}</strong>
+                  <span class="muted"> · {{ o.lines.length }} {{ o.lines.length === 1 ? 'material' : 'materiales' }}</span>
+                  <span class="row-sub">Registrado {{ o.placedAt | date: 'dd/MM HH:mm' }}</span>
+                </span>
+                <span [class]="'badge ' + badge(o.status)">Registrado</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty-line">No hay pedidos esperando aprobación.</p>
+      }
+    </section>
+  </div>
+
+  <!-- Plataforma en vivo ------------------------------------------------------>
+  <section class="card platform" aria-labelledby="platform-title" [attr.data-state]="platformState()">
+    <div class="section-head">
+      <div>
+        <h2 id="platform-title">Conexión con los microservicios</h2>
+        <p class="muted small">
+          Cada 10 s la web pregunta a cada servicio a través del API Gateway, igual que una petición real.
+        </p>
+      </div>
+      <button type="button" class="btn" (click)="toggleLive()">
+        <app-icon [name]="live() ? 'pause' : 'play'" />
+        {{ live() ? 'Pausar' : 'Reanudar' }}
+      </button>
+    </div>
+
+    <div class="platform-summary">
+      <span class="pulse" [attr.data-state]="platformState()" aria-hidden="true"></span>
+      <p>
+        <strong>{{ platformSummary() }}</strong>
+        <span class="muted small">
+          @if (averageLatency() !== null) {
+            Respuesta media {{ averageLatency() }} ms.
+          }
+          @if (lastCheck(); as at) {
+            Última comprobación {{ at | date: 'HH:mm:ss' }}.
+          }
+          @if (!live()) {
+            En pausa.
+          }
+        </span>
+      </p>
+    </div>
+    <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
+
+    <div class="topology" [class.paused]="!live()">
+      <div class="tier tier-entry">
+        <div class="node node-ext">
+          <app-icon name="dashboard" />
+          <span><strong>Aplicación web</strong><span class="node-sub">Angular · este navegador</span></span>
+        </div>
+        <span class="link-h" [attr.data-state]="gateway().state" aria-hidden="true"><i></i></span>
+        <div class="node node-gw" [attr.data-state]="gateway().state">
+          <app-icon name="route" />
+          <span>
+            <strong>API Gateway</strong>
+            <span class="node-sub">Spring Cloud Gateway · :8080</span>
+          </span>
+          <span class="state" [attr.data-state]="gateway().state">
+            {{ stateLabel[gateway().state] }}
+            @if (gateway().latencyMs !== null) {
+              <span class="ms">{{ gateway().latencyMs }} ms</span>
+            }
+          </span>
+        </div>
+      </div>
+
+      <div class="bus bus-rest" aria-hidden="true"><span>REST síncrono · JWT validado</span></div>
+
+      <ul class="services" role="list">
+        @for (s of services; track s.id) {
+          @let st = statusOf(s.id);
+          <li class="svc" [attr.data-state]="st.state" [attr.data-kind]="s.kind">
+            <span class="link-v link-top" [attr.data-state]="st.state" aria-hidden="true"><i></i></span>
+            <div class="svc-body">
+              <div class="svc-head">
+                <span class="kind">{{ kindLabel[s.kind] }}</span>
+                <span class="state" [attr.data-state]="st.state">{{ stateLabel[st.state] }}</span>
+              </div>
+              <strong class="svc-name">{{ s.name }}</strong>
+              <span class="svc-role">{{ s.role }}</span>
+              <span class="svc-meta">
+                <span>:{{ s.port }}</span>
+                <span>PostgreSQL propia</span>
+                <span class="ms">{{ st.latencyMs !== null ? st.latencyMs + ' ms' : '–' }}</span>
+              </span>
+            </div>
+            <span class="link-v link-bottom" [attr.data-state]="st.state" aria-hidden="true"><i></i></span>
+          </li>
+        }
+      </ul>
+
+      <div class="bus bus-kafka">
+        <app-icon name="materials" />
+        <span>
+          <strong>Apache Kafka</strong> · eventos asíncronos con outbox. Entre microservicios no hay llamadas directas:
+          todo pasa por aquí. La web no mide Kafka; lo usa cada servicio por dentro.
+        </span>
+      </div>
+    </div>
+
+    <ul class="legend" role="list">
+      <li><span class="dot" data-state="up"></span>Conectado: responde en menos de 1,5 s</li>
+      <li><span class="dot" data-state="slow"></span>Lento: responde, pero tarda más</li>
+      <li><span class="dot" data-state="down"></span>Sin respuesta: el gateway no llega al servicio</li>
+    </ul>
+  </section>
+</section>
