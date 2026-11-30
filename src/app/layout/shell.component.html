@@ -39,21 +39,28 @@
     </a>
 
     <nav id="main-nav" class="nav" aria-label="Navegación principal">
-      <ul>
-        @for (item of navItems(); track item.path) {
-          <li>
-            <a
-              [routerLink]="item.path"
-              routerLinkActive="active"
-              ariaCurrentWhenActive="page"
-              (click)="menuOpen.set(false)"
-            >
-              <app-icon [name]="item.icon" />
-              <span>{{ item.label }}</span>
-            </a>
-          </li>
-        }
-      </ul>
+      @for (group of navGroups(); track group.id) {
+        <div class="nav-group">
+          @if (navGroups().length > 1 && group.id !== 'inicio') {
+            <h2 class="nav-heading" [id]="'nav-' + group.id">{{ group.label }}</h2>
+          }
+          <ul [attr.aria-labelledby]="group.id !== 'inicio' ? 'nav-' + group.id : null">
+            @for (item of group.items; track item.path) {
+              <li>
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  (click)="menuOpen.set(false)"
+                >
+                  <app-icon [name]="item.icon" />
+                  <span>{{ item.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </nav>
 
     <a
@@ -107,11 +114,14 @@
     }
 
     <div class="who">
-      <span class="role-label">Sesión como</span>
-      <span class="role">{{ roleLabel() }}</span>
-      <button type="button" class="sign-out" (click)="signOut()">
+      <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+      <span class="who-text">
+        <span class="role-label">Sesión como</span>
+        <span class="role">{{ roleLabel() }}</span>
+      </span>
+      <button type="button" class="sign-out" (click)="signOut()" aria-label="Cerrar sesión">
         <app-icon name="sign-out" />
-        <span>Cerrar sesión</span>
+        <span class="sign-out-text">Salir</span>
       </button>
     </div>
   </aside>
